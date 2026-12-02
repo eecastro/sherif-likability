@@ -40,11 +40,6 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
   <p class="intro">After each task, rate how you feel about your partner <strong>right now</strong>. Your answers are anonymous: your partner cannot see them, and you will not see results here.</p>
 
   <form id="lk-form" class="card" novalidate>
-    <div id="session-box">
-      <label class="lbl" for="session">Session code (from your teacher)</label>
-      <input id="session" type="text" maxlength="40" autocomplete="off">
-    </div>
-
     <label class="lbl" for="group">Group number</label>
     <input id="group" type="number" inputmode="numeric" min="1" max="999" step="1" autocomplete="off">
 
@@ -109,18 +104,10 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
 (function () {
   'use strict';
   var cfg = window.APP_CONFIG || {};
-  var q = new URLSearchParams(location.search);
   var form = document.getElementById('lk-form');
   var msg = document.getElementById('msg');
   var btn = document.getElementById('submit');
   var configured = !!cfg.apiUrl && cfg.apiUrl.indexOf('PASTE_') < 0;
-
-  // Session code: from the link (?session=...) or config.js; otherwise students type it.
-  var sessionValue = (q.get('session') || cfg.session || '').trim();
-  if (sessionValue) {
-    document.getElementById('session').value = sessionValue;
-    document.getElementById('session-box').hidden = true;
-  }
 
   function get(name) {
     var f = form.elements.namedItem(name);
@@ -150,20 +137,17 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
       return;
     }
 
-    var session = get('session') || sessionValue;
     var group = get('group');
     var seat = get('seat');
     var task = get('task');
     var like = get('likeability');
 
-    if (!session) return show('Enter the session code from your teacher.', true);
     if (!/^\d{1,3}$/.test(group) || Number(group) < 1) return show('Enter your group number.', true);
     if (!seat) return show('Choose Partner 1 or Partner 2.', true);
     if (!task) return show('Choose which task you just finished.', true);
 
     var params = new URLSearchParams({
       action: 'submit',
-      session: session,
       group: String(Number(group)),
       seat: seat,
       task: task,
@@ -208,10 +192,9 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
   }
 
   document.getElementById('again').addEventListener('click', function () {
-    // Keep session, group and partner seat; clear the task-specific answers.
-    var keep = { session: get('session'), group: get('group'), seat: get('seat') };
+    // Keep group and partner seat; clear the task-specific answers.
+    var keep = { group: get('group'), seat: get('seat') };
     form.reset();
-    if (keep.session) document.getElementById('session').value = keep.session;
     if (keep.group) form.elements.namedItem('group').value = keep.group;
     if (keep.seat) form.querySelector('input[name=seat][value="' + keep.seat + '"]').checked = true;
     showTaskFields();

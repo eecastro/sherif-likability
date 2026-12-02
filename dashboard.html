@@ -68,8 +68,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
 
   <div id="dash" hidden>
     <div class="row" style="margin:16px 0">
-      <label class="muted" for="sess">Session</label>
-      <select id="sess"><option value="">All sessions (combined)</option></select>
+      <label class="muted" for="sess">Date</label>
+      <select id="sess"><option value="">All dates (combined)</option></select>
       <div class="spacer"></div>
       <button class="plain" type="button" id="refresh">Refresh</button>
     </div>
@@ -97,8 +97,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
       </section>
 
       <section class="card" id="bySessionCard">
-        <h2>Change by session</h2>
-        <p class="muted">Each run of the activity on its own, so you can see whether the pattern holds across classes.</p>
+        <h2>Change by date</h2>
+        <p class="muted">Each day's runs combined, so you can see whether the pattern holds across classes. Runs are matched by time, so Round 1 and Round 2 from the same student are always within 30 minutes of each other.</p>
         <div class="scroll"><table id="bySession"></table></div>
       </section>
 
@@ -108,7 +108,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
         <details>
           <summary>Every rating, one row per student</summary>
           <div class="row" style="justify-content:flex-end"><button id="csv" class="secondary" type="button">Download CSV</button></div>
-          <p class="muted">"Rater" is the student giving the rating (Partner 1 or 2 in the group); "Partner" is the student they rated. Group numbers repeat across sessions, so always read the Session column.</p>
+          <p class="muted">"Rater" is the student giving the rating (Partner 1 or 2 in the group); "Partner" is the student they rated. Group numbers repeat across days and classes, so read the Date column together with the group.</p>
           <div class="scroll"><table id="tbl"></table></div>
         </details>
       </section>
@@ -164,9 +164,8 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     var cur = sel.value;
     while (sel.options.length > 1) sel.remove(1);
     var names = [];
-    ROWS.forEach(function (r) {
-      var s = String(r.Session);
-      if (names.indexOf(s) < 0) names.push(s);
+    analyze(ROWS, '').forEach(function (p) {
+      if (names.indexOf(p.session) < 0) names.push(p.session);
     });
     names.sort().forEach(function (n) {
       var o = document.createElement('option');
@@ -232,56 +231,82 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     };
   }
 
+  /* A Round 2 rating within this window of the same student's Round 1 rating belongs to the same run. */
+  var RUN_WINDOW_MS = 30 * 60 * 1000;
+
+  function dayLabel(t) {
+    var d = new Date(t);
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
   /**
-   * One record per rater (session, group, seat), then one directed pair per rater.
-   * Partner 1 rates Partner 2 and Partner 2 rates Partner 1.
+   * Groups responses into runs, one per student (group + seat) per activity run.
+   * Rows are read in time order. A Round 1 answer starts a run; a Round 2 answer
+   * within RUN_WINDOW_MS of it completes that run. A repeat answer for the same
+   * round inside the window replaces the earlier one (a correction).
    */
-  function analyze(rows, sessionFilter) {
-    var raters = {};
+  function runsFor(rows) {
+    var byStudent = {};
     rows.forEach(function (r) {
-      var session = String(r.Session);
-      if (sessionFilter && session !== sessionFilter) return;
-      var group = Number(r.Group);
-      var seat = Number(r.Seat);
-      var k = session + '|' + group + '|' + seat;
-      if (!raters[k]) raters[k] = { session: session, group: group, seat: seat, comp: null, coop: null };
-      if (r.Task === 'Competition') raters[k].comp = r;
-      else if (r.Task === 'Cooperation') raters[k].coop = r;
+      var t = new Date(r.Timestamp).getTime();
+      if (isNaN(t)) return;
+      var key = Number(r.Group) + '|' + Number(r.Seat);
+      (byStudent[key] = byStudent[key] || []).push({ r: r, t: t });
     });
-
-    var groups = {};
-    Object.keys(raters).forEach(function (k) {
-      var rec = raters[k];
-      var gk = rec.session + '|' + rec.group;
-      if (!groups[gk]) groups[gk] = { session: rec.session, group: rec.group, 1: null, 2: null };
-      groups[gk][rec.seat] = rec;
-    });
-
-    var pairs = [];
-    Object.keys(groups).forEach(function (gk) {
-      var g = groups[gk];
-      [1, 2].forEach(function (seat) {
-        var rater = g[seat];
-        var comp = rater && rater.comp && hasVal(rater.comp.Partner_Likeability) ? Number(rater.comp.Partner_Likeability) : null;
-        var coop = rater && rater.coop && hasVal(rater.coop.Partner_Likeability) ? Number(rater.coop.Partner_Likeability) : null;
-        pairs.push({
-          session: g.session,
-          group: g.group,
-          rater: seat,
-          partner: seat === 1 ? 2 : 1,
-          comp: comp,
-          coop: coop,
-          delta: (comp !== null && coop !== null) ? coop - comp : null,
-          points: rater && rater.comp && hasVal(rater.comp.TicTacToe_Points) ? Number(rater.comp.TicTacToe_Points) : null,
-          tower: rater && rater.coop ? String(rater.coop.Tower_Success || '') : ''
-        });
+    var runs = [];
+    Object.keys(byStudent).forEach(function (key) {
+      var list = byStudent[key].sort(function (x, y) { return x.t - y.t; });
+      var cur = null;
+      list.forEach(function (item) {
+        var inWindow = cur && (item.t - cur.t) <= RUN_WINDOW_MS;
+        if (item.r.Task === 'Competition') {
+          if (inWindow && !cur.coop) {
+            cur.comp = item.r;
+          } else {
+            cur = { group: Number(item.r.Group), seat: Number(item.r.Seat), t: item.t, comp: item.r, coop: null };
+            runs.push(cur);
+          }
+        } else if (item.r.Task === 'Cooperation') {
+          if (inWindow && cur.comp) {
+            cur.coop = item.r;
+          } else {
+            cur = { group: Number(item.r.Group), seat: Number(item.r.Seat), t: item.t, comp: null, coop: item.r };
+            runs.push(cur);
+          }
+        }
       });
     });
+    return runs;
+  }
 
-    pairs.sort(function (a, b) {
-      if (a.session !== b.session) return a.session < b.session ? -1 : 1;
-      if (a.group !== b.group) return a.group - b.group;
-      return a.rater - b.rater;
+  /**
+   * One row per student per run. Partner 1 rates Partner 2 and vice versa, so
+   * "rater" is the student giving the rating and "partner" is the student they rated.
+   * "session" is the calendar date of the run, since session codes are no longer used.
+   */
+  function analyze(rows, dateFilter) {
+    var pairs = runsFor(rows).map(function (run) {
+      var comp = run.comp && hasVal(run.comp.Partner_Likeability) ? Number(run.comp.Partner_Likeability) : null;
+      var coop = run.coop && hasVal(run.coop.Partner_Likeability) ? Number(run.coop.Partner_Likeability) : null;
+      return {
+        session: dayLabel(run.t),
+        start: run.t,
+        group: run.group,
+        rater: run.seat,
+        partner: run.seat === 1 ? 2 : 1,
+        comp: comp,
+        coop: coop,
+        delta: (comp !== null && coop !== null) ? coop - comp : null,
+        points: run.comp && hasVal(run.comp.TicTacToe_Points) ? Number(run.comp.TicTacToe_Points) : null,
+        tower: run.coop ? String(run.coop.Tower_Success || '') : ''
+      };
+    });
+    if (dateFilter) pairs = pairs.filter(function (p) { return p.session === dateFilter; });
+    pairs.sort(function (x, y) {
+      if (x.start !== y.start) return x.start - y.start;
+      if (x.group !== y.group) return x.group - y.group;
+      return x.rater - y.rater;
     });
     return pairs;
   }
@@ -306,7 +331,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     return t;
   }
 
-  function renderHeadlines(s, bothCount, oneMissing, notStarted) {
+  function renderHeadlines(s) {
     var m = $('metrics');
     m.innerHTML = '';
     function metric(value, label, sub) {
@@ -434,7 +459,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     card.hidden = false;
 
     var head = el('tr');
-    ['Session', 'Students', 'Round 1 mean', 'Round 2 mean', 'Mean change', '95% CI'].forEach(function (h) {
+    ['Date', 'Students', 'Round 1 mean', 'Round 2 mean', 'Mean change', '95% CI'].forEach(function (h) {
       head.appendChild(el('th', h));
     });
     tbl.appendChild(head);
@@ -456,14 +481,14 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     sessions.forEach(function (sess) {
       addRow(sess, paired(allPairs.filter(function (p) { return p.session === sess; })));
     });
-    addRow('All sessions', paired(allPairs));
+    addRow('All dates', paired(allPairs));
   }
 
   function renderTable(pairs) {
     var tbl = $('tbl');
     tbl.innerHTML = '';
     var head = el('tr');
-    ['Session', 'Group', 'Rater', 'Partner', 'Round 1 (Tic-Tac-Toe)', 'Round 2 (Tower)', 'Change', 'Tic-Tac-Toe pts', 'Tower OK?'].forEach(function (h) {
+    ['Date', 'Group', 'Rater', 'Partner', 'Round 1 (Tic-Tac-Toe)', 'Round 2 (Tower)', 'Change', 'Tic-Tac-Toe pts', 'Tower OK?'].forEach(function (h) {
       head.appendChild(el('th', h));
     });
     tbl.appendChild(head);
@@ -483,7 +508,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
       tr.appendChild(el('td', p.tower || '—'));
       tbl.appendChild(tr);
     });
-    if (!pairs.length) tbl.appendChild(el('tr', 'No responses for this session yet.'));
+    if (!pairs.length) tbl.appendChild(el('tr', 'No responses for this date yet.'));
   }
 
   function render() {
@@ -492,17 +517,15 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     var s = paired(PAIRS);
 
     var oneMissing = PAIRS.filter(function (p) { return (p.comp === null) !== (p.coop === null); }).length;
-    var notStarted = PAIRS.filter(function (p) { return p.comp === null && p.coop === null; }).length;
 
-    renderHeadlines(s, s.n, oneMissing, notStarted);
+    renderHeadlines(s, s.n, oneMissing);
     renderFinding(s, s.n);
     renderSlope(s);
     renderHist(s);
     renderBySession(analyze(ROWS, ''));
     renderTable(PAIRS);
 
-    $('waiting').textContent = oneMissing + ' student(s) have only one rating so far and are not in the comparison; ' +
-      notStarted + ' have no ratings yet.';
+    $('waiting').textContent = oneMissing + ' run(s) have only one rating so far and are not in the comparison.';
   }
 
   function csvCell(v) {
@@ -511,7 +534,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
   }
 
   function downloadCsv() {
-    var cols = ['session', 'group', 'rater_seat', 'partner_seat', 'round1_comp_rating', 'round2_coop_rating', 'change', 'tictactoe_points', 'tower_success'];
+    var cols = ['date', 'group', 'rater_seat', 'partner_seat', 'round1_comp_rating', 'round2_coop_rating', 'change', 'tictactoe_points', 'tower_success'];
     var lines = [cols.join(',')];
     PAIRS.forEach(function (p) {
       lines.push([p.session, p.group, p.rater, p.partner, p.comp, p.coop, p.delta, p.points, p.tower].map(csvCell).join(','));
@@ -519,7 +542,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
     var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'likability-' + ($('sess').value || 'all-sessions') + '.csv';
+    a.download = 'likability-' + ($('sess').value || 'all-dates') + '.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
