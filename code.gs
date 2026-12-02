@@ -5,12 +5,10 @@
  * Setup (once):
  *  1. Create a Google Sheet. Extensions > Apps Script. Paste this file. Save.
  *  2. Run setup() once and authorize it. This creates the "Responses" tab.
- *  3. Run setDashboardKey() once. It shows a private key. Copy it; you will paste it
- *     into dashboard.html. Running it again replaces the key and the old one stops working.
- *  4. Deploy > New deployment > type: Web app
+ *  3. Deploy > New deployment > type: Web app
  *       Execute as: Me
  *       Who has access: Anyone   (not "Anyone within your school", which blocks students)
- *  5. Copy the Web app URL (ends in /exec) into config.js.
+ *  4. Copy the Web app URL (ends in /exec) into config.js.
  *
  * After editing this code: Deploy > Manage deployments > edit > Version: New version > Deploy.
  * The URL stays the same.
@@ -22,23 +20,12 @@ const HEADERS = [
   'TicTacToe_Points', 'Tower_Success', 'Partner_Likeability', 'Key'
 ];
 const TASKS = ['Competition', 'Cooperation'];
-const KEY_PROP = 'DASHBOARD_KEY';
 
 function setup() {
   const sh = getSheet_();
   if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
   sh.setFrozenRows(1);
   sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-}
-
-/* ---------- One-time key setup: run once from the editor ---------- */
-function setDashboardKey() {
-  const key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
-  PropertiesService.getScriptProperties().setProperty(KEY_PROP, key);
-  const msg = 'Your dashboard key:\n\n' + key + '\n\nCopy it now and paste it into dashboard.html when it asks. ' +
-    'Anyone with this key can see class results. Run setDashboardKey again to replace it (the old key stops working).';
-  Logger.log(msg);
-  try { SpreadsheetApp.getUi().alert(msg); } catch (x) { /* run from a trigger: the log has it */ }
 }
 
 function getSheet_() {
@@ -55,7 +42,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === 'submit') return json_(submit_(p));
-    if (p.view === 'dashboard') return json_(dashboard_(p.key));
+    if (p.view === 'dashboard') return json_(dashboard_());
     return json_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
     return json_({ ok: false, error: String((err && err.message) || err) });
@@ -126,14 +113,8 @@ function submit_(p) {
   }
 }
 
-/** Instructor only: returns every row. Requires the key made by setDashboardKey(). */
-function dashboard_(key) {
-  const stored = PropertiesService.getScriptProperties().getProperty(KEY_PROP);
-  if (!stored) return { ok: false, error: 'no-key', message: 'Run setDashboardKey() in the Apps Script editor first.' };
-  if (!safeEqual_(String(key || ''), stored)) {
-    Utilities.sleep(800);   // slow down guessing
-    return { ok: false, error: 'bad-key', message: 'That key is not right.' };
-  }
+/** Returns every response row. No key is required; the script URL is the only access control. */
+function dashboard_() {
   const values = getSheet_().getDataRange().getValues();
   const rows = values.slice(1)
     .filter(function (r) { return r[0] !== ''; })
@@ -143,11 +124,4 @@ function dashboard_(key) {
       return o;
     });
   return { ok: true, rows: rows };
-}
-
-function safeEqual_(a, b) {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
 }
