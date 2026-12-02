@@ -50,19 +50,16 @@ function doGet(e) {
 }
 
 /**
- * One row per session + group + partner seat + task.
- * Submitting again for the same combination replaces the earlier answer.
+ * Appends one row per submission. No session code is needed: the dashboard pairs
+ * each student's Round 1 and Round 2 answers by timestamp, and treats a repeat
+ * answer within the same pair as a correction.
  */
 function submit_(p) {
-  const session = String(p.session || '').trim();
   const group = Number(p.group);
   const seat = String(p.seat || '');
   const task = String(p.task || '');
   const likeability = Number(p.likeability);
 
-  if (!/^[A-Za-z0-9 _.\-]{1,40}$/.test(session)) {
-    return { ok: false, error: 'The session code is missing or has unusual characters.' };
-  }
   if (!Number.isInteger(group) || group < 1 || group > 999) {
     return { ok: false, error: 'Group number must be a whole number from 1 to 999.' };
   }
@@ -88,26 +85,15 @@ function submit_(p) {
     if (!tower) return { ok: false, error: 'Say whether the tower was successful.' };
   }
 
-  const key = [session, group, seat, task].join('|');
-  const row = [new Date(), session, group, Number(seat), task, points, tower, likeability, key];
-  const keyCol = HEADERS.indexOf('Key');
+  const row = [new Date(), '', group, Number(seat), task, points, tower, likeability, ''];
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     const sh = getSheet_();
     if (sh.getLastRow() === 0) setup();
-    const values = sh.getDataRange().getValues();
-    let updated = false;
-    for (let i = 1; i < values.length; i++) {
-      if (String(values[i][keyCol]) === key) {
-        sh.getRange(i + 1, 1, 1, HEADERS.length).setValues([row]);
-        updated = true;
-        break;
-      }
-    }
-    if (!updated) sh.appendRow(row);
-    return { ok: true, updated: updated };
+    sh.appendRow(row);
+    return { ok: true, updated: false };
   } finally {
     lock.releaseLock();
   }
