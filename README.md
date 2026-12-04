@@ -1,8 +1,8 @@
 # Perceived Likability
 
-A two-task partner activity, loosely based on the Robbers Cave experiment. Partners first compete at Tic-Tac-Toe, then cooperate on building a twelve-cup red Solo cup tower. After each task, each partner privately rates how they feel about the other on a 1–5 scale. The teacher dashboard compares each student's rating after the competition with their rating after the cooperation.
+A two-step partner activity, loosely based on Sherif's Robbers Cave experiment. Step 1 is a competition: partners play Tic-Tac-Toe against each other. Step 2 is a cooperation: partners build a twelve-cup red Solo cup tower together. After each step, each partner privately rates how they feel about the other on a 1–5 scale. The teacher dashboard shows each student's rating after Step 1 next to their rating after Step 2.
 
-Converted from the Google Form "Perceived likability."
+Expected pattern (the learning outcome): competition breeds disfavor, and cooperation engenders fondness.
 
 Developed by Eric E Castro, Psychology Department, St Ignatius College Prep, San Francisco, CA.
 
@@ -10,23 +10,27 @@ Developed by Eric E Castro, Psychology Department, St Ignatius College Prep, San
 
 | File | Purpose |
 |---|---|
-| `index.html` | Student page |
+| `index.html` | Student page: group, seat, step, rating |
 | `config.js` | The one place to paste the Apps Script Web app URL |
-| `code.gs` | Apps Script backend that writes to a Google Sheet and serves the dashboard data |
-| `dashboard.html` | Teacher dashboard comparing Round 1 (competition) with Round 2 (cooperation) |
+| `code.gs` | Apps Script backend that writes to the Google Sheet and serves data to the dashboard |
+| `dashboard.html` | Teacher dashboard comparing Step 1 with Step 2 |
 
-## One-time setup
+## Setup
+
+If you already have the Sheet and deployment, you only need to update the code (see "Updating" below). The sheet's column layout did not change, so existing responses still show up.
+
+For a new setup:
 
 1. **Create the Sheet.** Make a new Google Sheet, for example "Perceived Likability Responses."
-2. **Add the script.** In the Sheet, go to Extensions > Apps Script. Replace the default code with `code.gs`, then save.
+2. **Add the script.** Extensions > Apps Script. Replace the default code with `code.gs`, then save.
 3. **Create the tab.** Choose `setup` in the function dropdown and click Run. Authorize when asked. This creates a "Responses" tab with headers.
-4. **Deploy.** Click Deploy > New deployment > type "Web app."
+4. **Deploy.** Deploy > New deployment > type "Web app."
    - Execute as: **Me**
    - Who has access: **Anyone**
 
    "Anyone within your school" makes students sign in, which blocks the page.
-5. **Connect the page.** Copy the Web app URL (it ends in `/exec`) into `config.js` as `apiUrl`.
-6. **Publish on GitHub.** Create a public repository named `sherif-likability` under `eecastro`. Upload all files, then go to Settings > Pages and deploy from the `main` branch, root folder.
+5. **Connect the page.** Copy the Web app URL (ends in `/exec`) into `config.js` as `apiUrl`.
+6. **Publish on GitHub.** Upload all files to the `sherif-likability` repository, then go to Settings > Pages and deploy from the `main` branch, root folder.
 
 Your links will be:
 
@@ -35,37 +39,36 @@ Your links will be:
 
 ## Running the activity
 
-- **No session code.** Students enter only their group number and whether they are Partner 1 or Partner 2. Group numbers can repeat across days and classes, so the timing of answers is what keeps runs apart (see below).
-- **Order.** Each student answers once after the Tic-Tac-Toe game (Round 1) and once after the Tower task (Round 2). Each answer is saved as its own row with a timestamp.
-- **How rounds are matched.** A Round 2 answer is paired with the same student's Round 1 answer when it comes within 30 minutes of it. Ask students to answer each round right after finishing it, so the two are always close together. A Round 2 answer more than 30 minutes after Round 1 is treated as a separate run and is not paired with it.
-- **Corrections.** If a student answers the same round again within the 30-minute window, the newer answer replaces the earlier one in the dashboard. The sheet keeps both rows.
-- **Their names are not collected.** To match rows to students, use your roster, which maps each group and seat to names.
+- Students enter their group number, choose Partner 1 or Partner 2, choose the step they just finished, and rate their partner from 1 to 5.
+- Ask students to answer right after each step, so the two answers are close together in time.
+- No names or session codes are collected. The timing of answers keeps separate runs apart.
+
+## How steps are matched
+
+- Each Step 2 answer is paired with the same partner's most recent Step 1 answer, if it came within **60 minutes** before. This limit is `MAX_GAP_MS` at the top of the script in `dashboard.html`.
+- If a partner answers Step 2 again, the newer answer is used. If a partner answers Step 1 again before Step 2, the newer Step 1 answer is used.
+- Answers that cannot be paired are counted below the pair table. Common causes: a partner answered Step 2 before Step 1, a partner has only one step so far, or the two answers are more than 60 minutes apart.
 
 ## What the dashboard shows
 
-- **Headline numbers.** Mean liking after Round 1 and after Round 2, using only students who answered both rounds, so both means describe the same people.
-- **Mean change.** The cooperation rating minus the competition rating for each student, averaged, with a 95% confidence interval. Positive means students liked their partner more after cooperating.
-- **Finding.** A plain-language sentence stating the average change, and whether its confidence interval excludes zero.
-- **Slope chart.** Each student's two ratings joined by a line, colored green (liked more), red (liked less), or grey (no change), with the round means and their confidence intervals.
-- **Distribution of change.** How many students moved by each whole-point amount.
-- **Change by date.** Each day's runs combined, to check whether the pattern holds across classes. Runs on the same day are combined in this table.
-- **Every rating.** A collapsed table with one row per student per run, including Tic-Tac-Toe points and whether the tower was successful. Download CSV exports the table for the current date filter.
-- A count of runs with only one of the two ratings so far. Those runs are not in the comparison.
+- **Finding.** A plain-language sentence giving the average change and whether its 95% confidence interval excludes zero.
+- **Headline numbers.** Students with both steps, mean liking after Step 1 and after Step 2, and mean change with its 95% confidence interval.
+- **Slope chart.** Each partner's two ratings joined by a line: green for liked more after cooperating, red for liked less, grey for no change. Group means and their 95% confidence intervals are drawn over the lines.
+- **Matched pairs.** A collapsed table of each pair.
 
 ## Privacy
 
 - No names, emails or class periods are collected.
 - Students never see results, and their partner cannot see their answers.
-- The Apps Script URL is in `config.js`, and this repository is public. Anyone who has that URL can read all responses (group number, seat, task, points, tower result, ratings and timestamps). The dashboard does not ask for a key. Use this only if that openness is acceptable for your class.
+- The Apps Script URL is in `config.js`, and this repository is public. Anyone who has that URL can read the responses (group number, seat, step, rating and timestamp). The dashboard does not ask for a key. Use this only if that openness is acceptable for your class.
 - The dashboard is marked `noindex`, so search engines should not list it.
 
-## Updating after a change to code.gs
+## Updating
 
-Paste the new `code.gs` into the Apps Script editor, then Deploy > Manage deployments > edit the deployment > Version: New version > Deploy. The URL stays the same, so `config.js` does not need to change. Re-run `setup` only if you change the headers.
-
-The Responses tab still has `Session` and `Key` columns from earlier versions. New rows leave them blank.
+Paste the new `code.gs` into the Apps Script editor, then Deploy > Manage deployments > edit the deployment > Version: New version > Deploy. The URL stays the same, so `config.js` does not change. Re-run `setup` only if you change the headers.
 
 ## Notes
 
 - Results are for classroom discussion, not for scoring students.
 - Group size is assumed to be two. The dashboard pairs Partner 1 and Partner 2 within each group.
+- Points and tower-success columns from the earlier version are still in the sheet, blank for new rows.
