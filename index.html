@@ -44,10 +44,10 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
     <input id="group" type="number" inputmode="numeric" min="1" max="999" step="1" autocomplete="off">
 
     <fieldset style="margin-top:16px">
-      <legend>Are you Partner 1 or Partner 2 in your group?</legend>
+      <legend>Are you the tallest partner or the least-tall partner in your group?</legend>
       <div class="opts">
-        <label><input type="radio" name="seat" value="1"> Partner 1</label>
-        <label><input type="radio" name="seat" value="2"> Partner 2</label>
+        <label><input type="radio" name="seat" value="1"> Tallest partner</label>
+        <label><input type="radio" name="seat" value="2"> Least-tall partner</label>
       </div>
     </fieldset>
 
@@ -119,7 +119,7 @@ button.secondary{background:transparent;color:var(--accent);border:1px solid var
     var like = get('likeability');
 
     if (!/^\d{1,3}$/.test(group) || Number(group) < 1) return show('Enter your group number.', true);
-    if (!seat) return show('Choose Partner 1 or Partner 2.', true);
+    if (!seat) return show('Choose tallest partner or least-tall partner.', true);
     if (!task) return show('Choose which step you just finished.', true);
     if (!like) return show('Rate your partner from 1 to 5.', true);
 

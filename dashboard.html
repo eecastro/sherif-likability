@@ -225,7 +225,7 @@ details summary{cursor:pointer;font-weight:600;}
     tbody.innerHTML = '';
     pairs.forEach(function (p) {
       var tr = document.createElement('tr');
-      [p.group, 'Partner ' + p.seat, p.before, p.after, fmt(p.after - p.before, 0)].forEach(function (v) {
+      [p.group, p.seat === 1 ? 'Tallest' : 'Least-tall', p.before, p.after, fmt(p.after - p.before, 0)].forEach(function (v) {
         var td = document.createElement('td');
         td.textContent = String(v);
         tr.appendChild(td);

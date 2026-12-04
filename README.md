@@ -39,7 +39,7 @@ Your links will be:
 
 ## Running the activity
 
-- Students enter their group number, choose Partner 1 or Partner 2, choose the step they just finished, and rate their partner from 1 to 5.
+- Students enter their group number, choose "tallest partner" or "least-tall partner," choose the step they just finished, and rate their partner from 1 to 5. Each group uses the same in-class standard: the tallest partner is seat 1 and the least-tall partner is seat 2. This is stored in the sheet's `Seat` column (1 = tallest, 2 = least-tall).
 - Ask students to answer right after each step, so the two answers are close together in time.
 - No names or session codes are collected. The timing of answers keeps separate runs apart.
 
@@ -70,5 +70,5 @@ Paste the new `code.gs` into the Apps Script editor, then Deploy > Manage deploy
 ## Notes
 
 - Results are for classroom discussion, not for scoring students.
-- Group size is assumed to be two. The dashboard pairs Partner 1 and Partner 2 within each group.
+- Group size is assumed to be two. The dashboard pairs the tallest and least-tall partners within each group.
 - Points and tower-success columns from the earlier version are still in the sheet, blank for new rows.

@@ -62,7 +62,7 @@ function submit_(p) {
     return { ok: false, error: 'Group number must be a whole number from 1 to 999.' };
   }
   if (seat !== '1' && seat !== '2') {
-    return { ok: false, error: 'Choose Partner 1 or Partner 2.' };
+    return { ok: false, error: 'Choose tallest partner or least-tall partner.' };
   }
   if (TASKS.indexOf(task) < 0) {
     return { ok: false, error: 'Choose which step you just finished.' };
