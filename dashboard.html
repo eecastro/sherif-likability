@@ -3,117 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<meta name="author" content="Eric E Castro, Psychology Department, St Ignatius College Prep">
-<title>Likability: Round Comparison</title>
+<meta name="robots" content="noindex">
+<title>Likability Dashboard</title>
 <style>
-:root{--bg:#f6f6f4;--card:#ffffff;--fg:#1d1d1b;--muted:#5f6368;--accent:#1a5fb4;--border:#c9c9c4;--err:#b00020;--bar:#1a5fb4;--up:#1e7b34;--down:#b00020;--flat:#8a8a85;}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151515;--card:#202020;--fg:#eeeeee;--muted:#aaaaaa;--accent:#7aa7ff;--border:#444444;--err:#ff8a8a;--bar:#7aa7ff;--up:#7ddc8f;--down:#ff8a8a;--flat:#9a9a9a;}}
-:root[data-theme="dark"]{--bg:#151515;--card:#202020;--fg:#eeeeee;--muted:#aaaaaa;--accent:#7aa7ff;--border:#444444;--err:#ff8a8a;--bar:#7aa7ff;--up:#7ddc8f;--down:#ff8a8a;--flat:#9a9a9a;}
+:root{--bg:#f6f6f4;--card:#ffffff;--fg:#1d1d1b;--muted:#5f6368;--accent:#1a5fb4;--border:#c9c9c4;--err:#b00020;--ok:#1e7b34;--grid:#dcdcd7;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151515;--card:#202020;--fg:#eeeeee;--muted:#aaaaaa;--accent:#7aa7ff;--border:#444444;--err:#ff8a8a;--ok:#7ddc8f;--grid:#3a3a3a;}}
+:root[data-theme="dark"]{--bg:#151515;--card:#202020;--fg:#eeeeee;--muted:#aaaaaa;--accent:#7aa7ff;--border:#444444;--err:#ff8a8a;--ok:#7ddc8f;--grid:#3a3a3a;}
 [hidden]{display:none !important;}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-main{max-width:960px;margin:0 auto;padding:16px;}
-h1{font-size:1.6rem;margin:8px 0 4px;}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+main{max-width:900px;margin:0 auto;padding:16px;}
+h1{font-size:1.5rem;margin:8px 0 4px;}
 h2{font-size:1.1rem;margin:0 0 8px;}
-.muted{color:var(--muted);font-size:.92rem;}
+.muted{color:var(--muted);}
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin:16px 0;}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-.spacer{flex:1;}
-input,select,button{font:inherit;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);}
-input[type=password]{flex:1 1 240px;min-width:0;}
-button{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer;}
-button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
-button.plain{background:transparent;color:var(--fg);border:1px solid var(--border);font-weight:400;}
-select{min-height:38px;}
-#connect{max-width:560px;}
-#connect form{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px;}
-#connect label.check{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);}
-#connect ol{padding-left:1.2em;color:var(--muted);font-size:.92rem;margin:12px 0 0;}
-#key-err{color:var(--err);font-weight:600;margin-top:8px;}
-#status{min-height:1.4em;margin:8px 0 0;}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0;}
-.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;}
-.metric .v{display:block;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;}
-.metric .l{display:block;color:var(--muted);font-size:.85rem;}
-.metric .s{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;}
-.finding{font-size:1.05rem;}
-.hist{display:grid;grid-template-columns:44px 1fr 40px;gap:6px 8px;align-items:center;font-variant-numeric:tabular-nums;}
-.hist .bar{background:var(--bar);height:16px;border-radius:4px;min-width:0;}
-.hist .zero{background:var(--flat);}
-.hist .neg{background:var(--down);}
-.hist .pos{background:var(--up);}
-.scroll{overflow-x:auto;}
-table{border-collapse:collapse;width:100%;font-size:.92rem;margin:8px 0;}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap;}
-th{font-weight:600;color:var(--muted);}
-td.num{text-align:right;font-variant-numeric:tabular-nums;}
-.up{color:var(--up);font-weight:600;} .down{color:var(--down);font-weight:600;}
-svg.slope{width:100%;max-width:560px;height:auto;display:block;margin:8px auto 0;}
-svg.slope text{fill:var(--fg);font:12px system-ui,sans-serif;}
-svg.slope .axis{fill:var(--muted);font-size:11px;}
-details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom:8px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:8px;}
+.stat{border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.stat .v{font-size:1.5rem;font-weight:700;}
+.stat .l{color:var(--muted);font-size:.85rem;}
+.finding{font-size:1.1rem;font-weight:600;margin:0 0 6px;}
+button{font:inherit;font-weight:600;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;background:transparent;color:var(--accent);cursor:pointer;}
+svg{width:100%;height:auto;display:block;}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif;}
+svg .axis{fill:var(--muted);font-size:12px;}
+svg .grid{stroke:var(--grid);stroke-width:1;}
+table{border-collapse:collapse;width:100%;font-size:.9rem;}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;}
+details summary{cursor:pointer;font-weight:600;}
+#status{min-height:1.4em;}
+#status.bad{color:var(--err);}
 </style>
 </head>
 <body>
 <main>
-  <h1>Likability: Round 1 vs Round 2</h1>
-  <p class="muted">Round 1 is the competitive Tic-Tac-Toe game; Round 2 is the cooperative Tower task. Each student rates their partner after each round (1–5). <strong>Change</strong> is the cooperation rating minus the competition rating for the same student. Only students with both ratings count toward the comparison, so both round means describe the same people.</p>
+  <h1>Perceived Likability: Step 1 vs. Step 2</h1>
+  <p class="muted">Each partner's rating after the Tic-Tac-Toe competition (Step 1) compared with their rating after the cup-tower cooperation (Step 2).</p>
+  <p><button id="refresh" type="button">Refresh data</button> <span id="status" class="muted"></span></p>
 
-  <section id="connect" class="card" hidden>
-    <h2>Could not connect</h2>
-    <p id="key-err" class="muted"></p>
-    <p class="muted">Check that <code>config.js</code> has the Web app URL from your Apps Script deployment, then refresh this page.</p>
+  <section class="card" id="summary" hidden>
+    <p class="finding" id="finding"></p>
+    <div class="stats">
+      <div class="stat"><div class="v" id="n"></div><div class="l">Students with both steps</div></div>
+      <div class="stat"><div class="v" id="m1"></div><div class="l">Mean liking after Step 1</div></div>
+      <div class="stat"><div class="v" id="m2"></div><div class="l">Mean liking after Step 2</div></div>
+      <div class="stat"><div class="v" id="md"></div><div class="l">Mean change (Step 2 minus Step 1)</div></div>
+    </div>
+    <p class="muted" id="ci"></p>
   </section>
 
-  <div id="dash" hidden>
-    <div class="row" style="margin:16px 0">
-      <label class="muted" for="sess">Date</label>
-      <select id="sess"><option value="">All dates (combined)</option></select>
-      <div class="spacer"></div>
-      <button class="plain" type="button" id="refresh">Refresh</button>
-    </div>
-    <p id="status" class="muted" role="status"></p>
+  <section class="card" id="chart-card" hidden>
+    <h2>Each student's rating, Step 1 to Step 2</h2>
+    <p class="muted" style="margin-top:0">Green lines: liked the partner more after cooperating. Red: liked less. Grey: no change. Thick line: group mean, with 95% confidence intervals.</p>
+    <svg id="chart" viewBox="0 0 640 400" role="img" aria-label="Slope chart of likability ratings at Step 1 and Step 2"></svg>
+  </section>
 
-    <div id="out" hidden>
-      <div class="metrics" id="metrics"></div>
-
-      <section class="card">
-        <h2>What changed from Round 1 to Round 2</h2>
-        <p id="finding" class="finding"></p>
-        <p id="findingNote" class="muted"></p>
-      </section>
-
-      <section class="card">
-        <h2>Each student's two ratings</h2>
-        <p class="muted">Each line is one student's rating of their partner: from the competition (left) to the cooperation (right). Green rose, red fell, grey stayed the same. Dark markers are the round means with 95% confidence intervals.</p>
-        <div id="slope"></div>
-      </section>
-
-      <section class="card">
-        <h2>Distribution of change</h2>
-        <div id="hist" class="hist"></div>
-        <p id="histNote" class="muted"></p>
-      </section>
-
-      <section class="card" id="bySessionCard">
-        <h2>Change by date</h2>
-        <p class="muted">Each day's runs combined, so you can see whether the pattern holds across classes. Runs are matched by time, so Round 1 and Round 2 from the same student are always within 30 minutes of each other.</p>
-        <div class="scroll"><table id="bySession"></table></div>
-      </section>
-
-      <p id="waiting" class="muted"></p>
-
-      <section class="card">
-        <details>
-          <summary>Every rating, one row per student</summary>
-          <div class="row" style="justify-content:flex-end"><button id="csv" class="secondary" type="button">Download CSV</button></div>
-          <p class="muted">"Rater" is the student giving the rating (Partner 1 or 2 in the group); "Partner" is the student they rated. Group numbers repeat across days and classes, so read the Date column together with the group.</p>
-          <div class="scroll"><table id="tbl"></table></div>
-        </details>
-      </section>
-    </div>
-  </div>
+  <section class="card" id="detail-card" hidden>
+    <details>
+      <summary id="detail-summary">Matched pairs</summary>
+      <div style="overflow-x:auto;margin-top:8px"><table>
+        <thead><tr><th>Group</th><th>Partner</th><th>Step 1 rating</th><th>Step 2 rating</th><th>Change</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </details>
+    <p class="muted" id="unmatched"></p>
+  </section>
 </main>
 
 <script src="config.js"></script>
@@ -121,439 +73,186 @@ details summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom
 (function () {
   'use strict';
   var cfg = window.APP_CONFIG || {};
-  var $ = function (id) { return document.getElementById(id); };
-  var configured = !!cfg.apiUrl && cfg.apiUrl.indexOf('PASTE_') < 0;
-  var ROWS = [];
-  var PAIRS = [];
+  var MAX_GAP_MS = 60 * 60 * 1000; // Step 2 must come within 60 minutes after Step 1 for the same partner.
+  var T95 = [12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,2.131,2.120,2.110,2.101,2.093,2.086,2.080,2.074,2.069,2.064,2.060,2.056,2.052,2.048,2.045,2.042];
 
-  /* ---------- Screens ---------- */
-  function showError(msg) {
-    $('dash').hidden = true;
-    $('connect').hidden = false;
-    $('key-err').textContent = msg || '';
-  }
-  function setStatus(text, bad) {
-    $('status').textContent = text;
-    $('status').style.color = bad ? 'var(--err)' : '';
-  }
+  var statusEl = document.getElementById('status');
+  function setStatus(t, bad) { statusEl.textContent = t; statusEl.className = bad ? 'bad' : 'muted'; }
 
-  /* ---------- Loading ---------- */
-  function load() {
-    if (!configured) { showError('config.js has no Web app URL yet.'); return; }
-    $('connect').hidden = true;
-    $('dash').hidden = false;
-    setStatus('Loading…');
-    fetch(cfg.apiUrl + '?view=dashboard', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (json) {
-        if (!json.ok) throw new Error(json.message || json.error || 'Could not load.');
-        ROWS = json.rows || [];
-        fillSessions();
-        $('out').hidden = false;
-        setStatus(ROWS.length + ' response rows loaded.');
-        render();
-      })
-      .catch(function (err) {
-        if (!ROWS.length) showError('Could not reach the Sheet: ' + err.message);
-        else setStatus('Could not refresh: ' + err.message, true);
-      });
-  }
-
-  function fillSessions() {
-    var sel = $('sess');
-    var cur = sel.value;
-    while (sel.options.length > 1) sel.remove(1);
-    var names = [];
-    analyze(ROWS, '').forEach(function (p) {
-      if (names.indexOf(p.session) < 0) names.push(p.session);
-    });
-    names.sort().forEach(function (n) {
-      var o = document.createElement('option');
-      o.value = n;
-      o.textContent = n;
-      sel.appendChild(o);
-    });
-    sel.value = names.indexOf(cur) >= 0 ? cur : '';
-  }
-
-  /* ---------- Statistics ---------- */
-  function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+  function mean(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
   function sd(a) {
-    if (a.length < 2) return null;
     var m = mean(a);
-    return Math.sqrt(a.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / (a.length - 1));
+    return Math.sqrt(a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (a.length - 1));
   }
-  // Two-sided 95% t critical values, indexed by degrees of freedom.
-  var T95 = [null, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
-    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074,
-    2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042];
-  function tCrit(df) {
-    if (df < 1) return null;
-    if (df < T95.length) return T95[df];
-    return df <= 60 ? 2.00 : 1.96;
+  function tcrit(df) { return df >= 1 && df <= 30 ? T95[df - 1] : 1.96; }
+  function ci(a) {
+    var half = tcrit(a.length - 1) * sd(a) / Math.sqrt(a.length);
+    return { mean: mean(a), lo: mean(a) - half, hi: mean(a) + half, half: half };
   }
-  function fmt(x, d) { return (x === null || x === undefined || isNaN(x)) ? '—' : x.toFixed(d === undefined ? 2 : d); }
-  function signed(x, d) {
-    if (x === null || x === undefined || isNaN(x)) return '—';
-    var s = x.toFixed(d === undefined ? 2 : d);
-    return (x > 0 ? '+' : '') + s;
-  }
-  function hasVal(v) { return v !== '' && v !== null && v !== undefined; }
+  function fmt(x, d) { return (x >= 0 && !Object.is(x, -0) ? '+' : '') + x.toFixed(d === undefined ? 2 : d); }
+  function fmtPlain(x) { return x.toFixed(2); }
 
-  /**
-   * Summarize students who have both ratings. Using only complete pairs means the
-   * round means describe the same students, so their difference is a true within-person comparison.
-   */
-  function paired(pairs) {
-    var comp = [], coop = [], delta = [];
-    pairs.forEach(function (p) {
-      if (p.delta !== null) { comp.push(p.comp); coop.push(p.coop); delta.push(p.delta); }
-    });
-    var n = delta.length;
-    var dm = mean(delta), ds = sd(delta);
-    var df = n - 1, tc = tCrit(df);
-    var dse = (ds !== null) ? ds / Math.sqrt(n) : null;
-    var cSe = sd(comp) !== null ? sd(comp) / Math.sqrt(n) : null;
-    var kSe = sd(coop) !== null ? sd(coop) / Math.sqrt(n) : null;
-    return {
-      n: n,
-      comp: comp, coop: coop, delta: delta,
-      compMean: mean(comp), coopMean: mean(coop),
-      compCi: cSe !== null ? [mean(comp) - tc * cSe, mean(comp) + tc * cSe] : null,
-      coopCi: kSe !== null ? [mean(coop) - tc * kSe, mean(coop) + tc * kSe] : null,
-      dMean: dm, dSd: ds,
-      ci: dse !== null ? [dm - tc * dse, dm + tc * dse] : null,
-      t: (dse !== null && dse > 0) ? dm / dse : null,
-      df: df,
-      up: delta.filter(function (d) { return d > 0; }).length,
-      same: delta.filter(function (d) { return d === 0; }).length,
-      down: delta.filter(function (d) { return d < 0; }).length
-    };
-  }
-
-  /* A Round 2 rating within this window of the same student's Round 1 rating belongs to the same run. */
-  var RUN_WINDOW_MS = 30 * 60 * 1000;
-
-  function dayLabel(t) {
-    var d = new Date(t);
-    function pad(n) { return (n < 10 ? '0' : '') + n; }
-    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-
-  /**
-   * Groups responses into runs, one per student (group + seat) per activity run.
-   * Rows are read in time order. A Round 1 answer starts a run; a Round 2 answer
-   * within RUN_WINDOW_MS of it completes that run. A repeat answer for the same
-   * round inside the window replaces the earlier one (a correction).
-   */
-  function runsFor(rows) {
-    var byStudent = {};
+  // Pair each Step 2 response with the most recent Step 1 response from the same partner,
+  // within MAX_GAP_MS. If a partner's Step 2 is re-submitted, the later one replaces the earlier.
+  function pair(rows) {
+    var byKey = {};
     rows.forEach(function (r) {
-      var t = new Date(r.Timestamp).getTime();
-      if (isNaN(t)) return;
-      var key = Number(r.Group) + '|' + Number(r.Seat);
-      (byStudent[key] = byStudent[key] || []).push({ r: r, t: t });
+      var k = r.Group + '|' + r.Seat;
+      (byKey[k] = byKey[k] || []).push(r);
     });
-    var runs = [];
-    Object.keys(byStudent).forEach(function (key) {
-      var list = byStudent[key].sort(function (x, y) { return x.t - y.t; });
-      var cur = null;
-      list.forEach(function (item) {
-        var inWindow = cur && (item.t - cur.t) <= RUN_WINDOW_MS;
-        if (item.r.Task === 'Competition') {
-          if (inWindow && !cur.coop) {
-            cur.comp = item.r;
-          } else {
-            cur = { group: Number(item.r.Group), seat: Number(item.r.Seat), t: item.t, comp: item.r, coop: null };
-            runs.push(cur);
-          }
-        } else if (item.r.Task === 'Cooperation') {
-          if (inWindow && cur.comp) {
-            cur.coop = item.r;
-          } else {
-            cur = { group: Number(item.r.Group), seat: Number(item.r.Seat), t: item.t, comp: null, coop: item.r };
-            runs.push(cur);
-          }
+    var pairs = [], unmatched = 0;
+    Object.keys(byKey).forEach(function (k) {
+      var list = byKey[k].slice().sort(function (a, b) { return a.t - b.t; });
+      var comps = list.filter(function (r) { return r.Task === 'Competition'; });
+      var coops = list.filter(function (r) { return r.Task === 'Cooperation'; });
+      var matchedComp = {};
+      coops.forEach(function (c) {
+        var best = null;
+        comps.forEach(function (p) {
+          if (p.t <= c.t && c.t - p.t <= MAX_GAP_MS) best = p;
+        });
+        if (best) matchedComp[comps.indexOf(best)] = { p: best, c: c };
+        else unmatched++;
+      });
+      comps.forEach(function (p, i) {
+        if (matchedComp[i]) {
+          pairs.push({ group: p.Group, seat: p.Seat, before: p.Likeability, after: matchedComp[i].c.Likeability, t: p.t });
+        } else {
+          unmatched++;
         }
       });
     });
-    return runs;
+    pairs.sort(function (a, b) { return a.group - b.group || a.seat - b.seat; });
+    return { pairs: pairs, unmatched: unmatched };
   }
 
-  /**
-   * One row per student per run. Partner 1 rates Partner 2 and vice versa, so
-   * "rater" is the student giving the rating and "partner" is the student they rated.
-   * "session" is the calendar date of the run, since session codes are no longer used.
-   */
-  function analyze(rows, dateFilter) {
-    var pairs = runsFor(rows).map(function (run) {
-      var comp = run.comp && hasVal(run.comp.Partner_Likeability) ? Number(run.comp.Partner_Likeability) : null;
-      var coop = run.coop && hasVal(run.coop.Partner_Likeability) ? Number(run.coop.Partner_Likeability) : null;
-      return {
-        session: dayLabel(run.t),
-        start: run.t,
-        group: run.group,
-        rater: run.seat,
-        partner: run.seat === 1 ? 2 : 1,
-        comp: comp,
-        coop: coop,
-        delta: (comp !== null && coop !== null) ? coop - comp : null,
-        points: run.comp && hasVal(run.comp.TicTacToe_Points) ? Number(run.comp.TicTacToe_Points) : null,
-        tower: run.coop ? String(run.coop.Tower_Success || '') : ''
-      };
-    });
-    if (dateFilter) pairs = pairs.filter(function (p) { return p.session === dateFilter; });
-    pairs.sort(function (x, y) {
-      if (x.start !== y.start) return x.start - y.start;
-      if (x.group !== y.group) return x.group - y.group;
-      return x.rater - y.rater;
-    });
-    return pairs;
-  }
-
-  /* ---------- Rendering helpers ---------- */
-  function el(tag, text, cls) {
-    var e = document.createElement(tag);
-    if (text !== undefined && text !== null) e.textContent = text;
-    if (cls) e.className = cls;
-    return e;
-  }
-  function svgEl(tag, attrs, style) {
+  function svgEl(tag, attrs, text) {
     var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-    if (style) e.setAttribute('style', style);
+    if (text !== undefined) e.textContent = text;
     return e;
   }
-  function svgText(str, attrs, cls) {
-    var t = svgEl('text', attrs);
-    if (cls) t.setAttribute('class', cls);
-    t.textContent = str;
-    return t;
-  }
 
-  function renderHeadlines(s) {
-    var m = $('metrics');
-    m.innerHTML = '';
-    function metric(value, label, sub) {
-      var box = el('div', null, 'metric');
-      box.appendChild(el('span', value, 'v'));
-      box.appendChild(el('span', label, 'l'));
-      if (sub) box.appendChild(el('span', sub, 's'));
-      m.appendChild(box);
-    }
-    metric(fmt(s.compMean), 'Mean liking after Round 1', 'Competition (Tic-Tac-Toe)');
-    metric(fmt(s.coopMean), 'Mean liking after Round 2', 'Cooperation (Tower)');
-    metric(signed(s.dMean), 'Mean change (coop − comp)', s.ci ? '95% CI ' + signed(s.ci[0]) + ' to ' + signed(s.ci[1]) : 'Need 2+ students');
-    metric(s.n ? s.up + ' / ' + s.same + ' / ' + s.down : '—', 'Liked more / same / less', 'Students with both ratings: ' + s.n);
-  }
+  function drawChart(pairs) {
+    var svg = document.getElementById('chart');
+    svg.innerHTML = '';
+    var W = 640, H = 400, top = 40, bottom = 330, xL = 190, xR = 450;
+    function y(v) { return top + (5 - v) / 4 * (bottom - top); }
 
-  function renderFinding(s, bothCount) {
-    var f = $('finding');
-    var note = $('findingNote');
-    if (s.n < 2) {
-      f.textContent = 'Need at least two students with both ratings before a difference can be estimated.';
-      note.textContent = '';
+    // Grid and y-axis labels.
+    var labels = { 1: '1 Strongly dislike', 2: '2', 3: '3 Neutral', 4: '4', 5: '5 Strongly like' };
+    [1, 2, 3, 4, 5].forEach(function (v) {
+      svg.appendChild(svgEl('line', { x1: 110, x2: W - 20, y1: y(v), y2: y(v), class: 'grid' }));
+      svg.appendChild(svgEl('text', { x: 10, y: y(v) + 4, class: 'axis' }, labels[v]));
+    });
+
+    // Column headers.
+    svg.appendChild(svgEl('text', { x: xL, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, 'Step 1: Tic-Tac-Toe'));
+    svg.appendChild(svgEl('text', { x: xL, y: 36, 'text-anchor': 'middle', class: 'axis' }, '(competition)'));
+    svg.appendChild(svgEl('text', { x: xR, y: 22, 'text-anchor': 'middle', style: 'font-weight:700' }, 'Step 2: Cup tower'));
+    svg.appendChild(svgEl('text', { x: xR, y: 36, 'text-anchor': 'middle', class: 'axis' }, '(cooperation)'));
+
+    if (!pairs.length) {
+      svg.appendChild(svgEl('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle' }, 'No matched pairs yet.'));
       return;
     }
-    var dir = s.dMean > 0.05 ? 'higher' : (s.dMean < -0.05 ? 'lower' : 'about the same');
-    var reliable = s.ci && (s.ci[0] > 0 || s.ci[1] < 0);
-    var text = 'Across ' + s.n + ' students, liking for a partner averaged ' + fmt(s.compMean) +
-      ' after the competition and ' + fmt(s.coopMean) + ' after the cooperation. ';
-    if (Math.abs(s.dMean) <= 0.05) {
-      text += 'On average, liking did not change between rounds.';
-    } else {
-      text += 'On average, students rated their partner ' + fmt(Math.abs(s.dMean)) + ' points ' + dir + ' after cooperating.';
-    }
-    f.textContent = text;
-    note.textContent = (reliable
-      ? 'The 95% confidence interval for the change (' + signed(s.ci[0]) + ' to ' + signed(s.ci[1]) + ') does not include zero, so the shift is unlikely to be chance alone.'
-      : 'The 95% confidence interval for the change (' + signed(s.ci[0]) + ' to ' + signed(s.ci[1]) + ') includes zero, so this difference is not clear with this many students.') +
-      ' Ratings are whole numbers from 1 to 5; treat means from small groups cautiously.';
-  }
 
-  function renderSlope(s) {
-    var host = $('slope');
-    host.innerHTML = '';
-    if (s.n < 1) { host.appendChild(el('p', 'No students have both ratings yet.', 'muted')); return; }
-
-    var W = 480, H = 300, top = 20, bot = 260;
-    var xC = 150, xK = 330;
-    function y(v) { return bot - (v - 1) / 4 * (bot - top); }
-
-    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img',
-      'aria-label': 'Slope chart: each student\'s rating after Round 1 and Round 2, with round means' });
-    svg.setAttribute('class', 'slope');
-
-    // Scale gridlines and labels
-    for (var v = 1; v <= 5; v++) {
-      svg.appendChild(svgEl('line', { x1: 40, x2: W - 20, y1: y(v), y2: y(v) },
-        'stroke:var(--border);stroke-width:1;' + (v === 1 || v === 5 ? '' : 'stroke-dasharray:2 4;')));
-      svg.appendChild(svgText(String(v), { x: 24, y: y(v) + 4, 'text-anchor': 'end' }, 'axis'));
-    }
-
-    // One line per student, colored by direction of change
-    var jitterSeed = 0;
-    s.delta.forEach(function (d, i) {
-      var c = s.comp[i], k = s.coop[i];
-      var color = d > 0 ? 'var(--up)' : (d < 0 ? 'var(--down)' : 'var(--flat)');
-      svg.appendChild(svgEl('line', { x1: xC, x2: xK, y1: y(c), y2: y(k) },
-        'stroke:' + color + ';stroke-width:1.5;opacity:.45;'));
-    });
-
-    // Round means with 95% CI whiskers
-    function meanMark(x, mv, ci) {
-      if (ci) {
-        svg.appendChild(svgEl('line', { x1: x, x2: x, y1: y(ci[0]), y2: y(ci[1]) },
-          'stroke:var(--fg);stroke-width:2;'));
-        svg.appendChild(svgEl('line', { x1: x - 6, x2: x + 6, y1: y(ci[0]), y2: y(ci[0]) }, 'stroke:var(--fg);stroke-width:2;'));
-        svg.appendChild(svgEl('line', { x1: x - 6, x2: x + 6, y1: y(ci[1]), y2: y(ci[1]) }, 'stroke:var(--fg);stroke-width:2;'));
-      }
-      svg.appendChild(svgEl('circle', { cx: x, cy: y(mv), r: 6 }, 'fill:var(--accent);stroke:var(--card);stroke-width:2;'));
-    }
-    meanMark(xC, s.compMean, s.compCi);
-    meanMark(xK, s.coopMean, s.coopCi);
-
-    // Mean labels
-    svg.appendChild(svgText('Mean ' + fmt(s.compMean), { x: xC + 14, y: y(s.compMean) - 10 }));
-    svg.appendChild(svgText('Mean ' + fmt(s.coopMean), { x: xK + 14, y: y(s.coopMean) - 10 }));
-
-    // Round labels
-    svg.appendChild(svgText('Round 1: Competition', { x: xC, y: bot + 28, 'text-anchor': 'middle' }));
-    svg.appendChild(svgText('Round 2: Cooperation', { x: xK, y: bot + 28, 'text-anchor': 'middle' }));
-
-    host.appendChild(svg);
-    host.appendChild(el('p', 'n = ' + s.n + ' students with both ratings. Whiskers show 95% confidence intervals for each round mean.', 'muted'));
-  }
-
-  function renderHist(s) {
-    var hist = $('hist');
-    hist.innerHTML = '';
-    var bins = [];
-    for (var v = -4; v <= 4; v++) {
-      bins.push({ v: v, n: s.delta.filter(function (d) { return d === v; }).length });
-    }
-    var max = Math.max.apply(null, bins.map(function (b) { return b.n; }).concat([1]));
-    bins.forEach(function (b) {
-      hist.appendChild(el('div', (b.v > 0 ? '+' : '') + b.v));
-      var track = el('div');
-      var cls = 'bar' + (b.v === 0 ? ' zero' : (b.v > 0 ? ' pos' : ' neg'));
-      var bar = el('div', null, cls);
-      bar.style.width = (100 * b.n / max) + '%';
-      track.appendChild(bar);
-      hist.appendChild(track);
-      hist.appendChild(el('div', String(b.n)));
-    });
-    $('histNote').textContent = s.n
-      ? 'Each change is a whole number because ratings are 1–5. Green bars: liked the partner more after cooperating. Red bars: liked less. Grey: no change.'
-      : 'No student has both ratings yet.';
-  }
-
-  function renderBySession(allPairs) {
-    var card = $('bySessionCard');
-    var tbl = $('bySession');
-    tbl.innerHTML = '';
-    var sessions = [];
-    allPairs.forEach(function (p) { if (sessions.indexOf(p.session) < 0) sessions.push(p.session); });
-    sessions.sort();
-    if (sessions.length < 2) { card.hidden = true; return; }
-    card.hidden = false;
-
-    var head = el('tr');
-    ['Date', 'Students', 'Round 1 mean', 'Round 2 mean', 'Mean change', '95% CI'].forEach(function (h) {
-      head.appendChild(el('th', h));
-    });
-    tbl.appendChild(head);
-
-    function addRow(label, s) {
-      var tr = el('tr');
-      tr.appendChild(el('td', label));
-      tr.appendChild(el('td', String(s.n), 'num'));
-      tr.appendChild(el('td', fmt(s.compMean), 'num'));
-      tr.appendChild(el('td', fmt(s.coopMean), 'num'));
-      var ch = el('td', signed(s.dMean), 'num');
-      if (s.n && s.dMean > 0.05) ch.className = 'num up';
-      if (s.n && s.dMean < -0.05) ch.className = 'num down';
-      tr.appendChild(ch);
-      tr.appendChild(el('td', s.ci ? signed(s.ci[0]) + ' to ' + signed(s.ci[1]) : '—', 'num'));
-      tbl.appendChild(tr);
-    }
-
-    sessions.forEach(function (sess) {
-      addRow(sess, paired(allPairs.filter(function (p) { return p.session === sess; })));
-    });
-    addRow('All dates', paired(allPairs));
-  }
-
-  function renderTable(pairs) {
-    var tbl = $('tbl');
-    tbl.innerHTML = '';
-    var head = el('tr');
-    ['Date', 'Group', 'Rater', 'Partner', 'Round 1 (Tic-Tac-Toe)', 'Round 2 (Tower)', 'Change', 'Tic-Tac-Toe pts', 'Tower OK?'].forEach(function (h) {
-      head.appendChild(el('th', h));
-    });
-    tbl.appendChild(head);
+    // Individual lines.
     pairs.forEach(function (p) {
-      var tr = el('tr');
-      tr.appendChild(el('td', p.session));
-      tr.appendChild(el('td', String(p.group), 'num'));
-      tr.appendChild(el('td', 'Partner ' + p.rater));
-      tr.appendChild(el('td', 'Partner ' + p.partner));
-      tr.appendChild(el('td', p.comp === null ? '—' : String(p.comp), 'num'));
-      tr.appendChild(el('td', p.coop === null ? '—' : String(p.coop), 'num'));
-      var ch = el('td', p.delta === null ? '—' : signed(p.delta, 0), 'num');
-      if (p.delta !== null && p.delta > 0) ch.className = 'num up';
-      if (p.delta !== null && p.delta < 0) ch.className = 'num down';
-      tr.appendChild(ch);
-      tr.appendChild(el('td', p.points === null ? '—' : String(p.points), 'num'));
-      tr.appendChild(el('td', p.tower || '—'));
-      tbl.appendChild(tr);
+      var d = p.after - p.before;
+      var color = d > 0 ? 'var(--ok)' : d < 0 ? 'var(--err)' : 'var(--muted)';
+      svg.appendChild(svgEl('line', {
+        x1: xL, y1: y(p.before), x2: xR, y2: y(p.after),
+        style: 'stroke:' + color + ';stroke-width:2;opacity:0.55'
+      }));
+      svg.appendChild(svgEl('circle', { cx: xL, cy: y(p.before), r: 3.5, style: 'fill:' + color + ';opacity:0.8' }));
+      svg.appendChild(svgEl('circle', { cx: xR, cy: y(p.after), r: 3.5, style: 'fill:' + color + ';opacity:0.8' }));
     });
-    if (!pairs.length) tbl.appendChild(el('tr', 'No responses for this date yet.'));
-  }
 
-  function render() {
-    var f = $('sess').value;
-    PAIRS = analyze(ROWS, f);
-    var s = paired(PAIRS);
-
-    var oneMissing = PAIRS.filter(function (p) { return (p.comp === null) !== (p.coop === null); }).length;
-
-    renderHeadlines(s, s.n, oneMissing);
-    renderFinding(s, s.n);
-    renderSlope(s);
-    renderHist(s);
-    renderBySession(analyze(ROWS, ''));
-    renderTable(PAIRS);
-
-    $('waiting').textContent = oneMissing + ' run(s) have only one rating so far and are not in the comparison.';
-  }
-
-  function csvCell(v) {
-    var s = v === null || v === undefined ? '' : String(v);
-    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-
-  function downloadCsv() {
-    var cols = ['date', 'group', 'rater_seat', 'partner_seat', 'round1_comp_rating', 'round2_coop_rating', 'change', 'tictactoe_points', 'tower_success'];
-    var lines = [cols.join(',')];
-    PAIRS.forEach(function (p) {
-      lines.push([p.session, p.group, p.rater, p.partner, p.comp, p.coop, p.delta, p.points, p.tower].map(csvCell).join(','));
+    // Group means with 95% CI.
+    var b = ci(pairs.map(function (p) { return p.before; }));
+    var a = ci(pairs.map(function (p) { return p.after; }));
+    svg.appendChild(svgEl('line', { x1: xL, y1: y(b.mean), x2: xR, y2: y(a.mean), style: 'stroke:var(--accent);stroke-width:5' }));
+    [[xL, b], [xR, a]].forEach(function (pair) {
+      var x = pair[0], s = pair[1];
+      svg.appendChild(svgEl('line', { x1: x, x2: x, y1: y(s.hi), y2: y(s.lo), style: 'stroke:var(--fg);stroke-width:2' }));
+      svg.appendChild(svgEl('line', { x1: x - 8, x2: x + 8, y1: y(s.hi), y2: y(s.hi), style: 'stroke:var(--fg);stroke-width:2' }));
+      svg.appendChild(svgEl('line', { x1: x - 8, x2: x + 8, y1: y(s.lo), y2: y(s.lo), style: 'stroke:var(--fg);stroke-width:2' }));
+      svg.appendChild(svgEl('circle', { cx: x, cy: y(s.mean), r: 6, style: 'fill:var(--accent)' }));
     });
-    var blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'likability-' + ($('sess').value || 'all-dates') + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    svg.appendChild(svgEl('text', { x: xL + 14, y: y(b.mean) - 10, style: 'fill:var(--accent);font-weight:700' }, 'mean ' + fmtPlain(b.mean)));
+    svg.appendChild(svgEl('text', { x: xR + 14, y: y(a.mean) - 10, style: 'fill:var(--accent);font-weight:700' }, 'mean ' + fmtPlain(a.mean)));
   }
 
-  /* ---------- Wiring ---------- */
-  $('refresh').addEventListener('click', load);
-  $('sess').addEventListener('change', function () { if (ROWS.length) render(); });
-  $('csv').addEventListener('click', downloadCsv);
+  function render(data) {
+    var rows = (data.rows || []).map(function (r) {
+      return { Group: r.Group, Seat: r.Seat, Task: r.Task, Likeability: r.Likeability, t: new Date(r.Timestamp).getTime() };
+    }).filter(function (r) { return r.Group && (r.Seat === 1 || r.Seat === 2) && r.Likeability >= 1 && r.Likeability <= 5; });
 
+    var res = pair(rows);
+    var pairs = res.pairs;
+    var n = pairs.length;
+
+    document.getElementById('summary').hidden = false;
+    document.getElementById('chart-card').hidden = false;
+    document.getElementById('detail-card').hidden = false;
+
+    if (n < 2) {
+      document.getElementById('finding').textContent = 'Not enough matched pairs yet to compare the two steps.';
+      ['n', 'm1', 'm2', 'md'].forEach(function (id) { document.getElementById(id).textContent = id === 'n' ? String(n) : '–'; });
+      document.getElementById('ci').textContent = '';
+    } else {
+      var before = pairs.map(function (p) { return p.before; });
+      var after = pairs.map(function (p) { return p.after; });
+      var diffs = pairs.map(function (p) { return p.after - p.before; });
+      var d = ci(diffs);
+      var sig = d.lo > 0 || d.hi < 0;
+      var dir = d.mean > 0 ? 'more' : d.mean < 0 ? 'less' : 'no more or less';
+      var sentence = d.mean === 0
+        ? 'On average, students rated their partner the same after competing and after cooperating.'
+        : 'On average, students liked their partner ' + Math.abs(d.mean).toFixed(2) + ' points ' + dir + ' after cooperating than after competing' + (sig ? ' (the 95% confidence interval excludes zero).' : ' (the 95% confidence interval includes zero, so this is not a clear difference yet).');
+      document.getElementById('finding').textContent = sentence;
+      document.getElementById('n').textContent = String(n);
+      document.getElementById('m1').textContent = mean(before).toFixed(2);
+      document.getElementById('m2').textContent = mean(after).toFixed(2);
+      document.getElementById('md').textContent = fmt(d.mean);
+      document.getElementById('ci').textContent = 'Mean change 95% CI: ' + fmt(d.lo) + ' to ' + fmt(d.hi) + '.';
+    }
+
+    drawChart(pairs);
+
+    var tbody = document.getElementById('rows');
+    tbody.innerHTML = '';
+    pairs.forEach(function (p) {
+      var tr = document.createElement('tr');
+      [p.group, p.seat === 1 ? 'Tallest' : 'Least-tall', p.before, p.after, fmt(p.after - p.before, 0)].forEach(function (v) {
+        var td = document.createElement('td');
+        td.textContent = String(v);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    document.getElementById('detail-summary').textContent = 'Matched pairs (' + n + ')';
+    document.getElementById('unmatched').textContent = res.unmatched + ' response(s) not matched into a pair. This includes a Step 1 answer that was replaced by a correction, a Step 2 answer with no Step 1 answer from the same partner in the previous 60 minutes, and a Step 1 answer with no Step 2 yet.';
+  }
+
+  function load() {
+    if (!cfg.apiUrl || cfg.apiUrl.indexOf('PASTE_') >= 0) {
+      setStatus('config.js does not contain the Apps Script URL yet.', true);
+      return;
+    }
+    setStatus('Loading…', false);
+    fetch(cfg.apiUrl + '?view=dashboard', { cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (json) {
+        if (!json.ok) throw new Error(json.error || 'Could not load data.');
+        render(json);
+        setStatus('Updated ' + new Date().toLocaleTimeString() + '.', false);
+      })
+      .catch(function (err) { setStatus('Could not load data: ' + err.message, true); });
+  }
+
+  document.getElementById('refresh').addEventListener('click', load);
   load();
 })();
 </script>
