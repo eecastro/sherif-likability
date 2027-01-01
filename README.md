@@ -73,3 +73,9 @@ Paste the new `code.gs` into the Apps Script editor, then Deploy > Manage deploy
 - Results are for classroom discussion, not for scoring students.
 - Group size is assumed to be two. The dashboard pairs the tallest and least-tall partners within each group.
 - Points and tower-success columns from the earlier version are still in the sheet, blank for new rows.
+
+## License
+
+© Eric E Castro, Psychology Department, St Ignatius College Prep, San Francisco, CA. Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/); the full text is in `LICENSE`.
+
+You may share and adapt this work for any purpose, including in your own classes, as long as you credit Eric E Castro, link to https://github.com/eecastro/sherif-likability, and say what you changed.
