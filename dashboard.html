@@ -37,7 +37,13 @@ details summary{cursor:pointer;font-weight:600;}
 <main>
   <h1>Perceived Likability: Step 1 vs. Step 2</h1>
   <p class="muted">Each partner's rating after the Tic-Tac-Toe competition (Step 1) compared with their rating after the cup-tower cooperation (Step 2).</p>
-  <p><button id="refresh" type="button">Refresh data</button> <span id="status" class="muted"></span></p>
+  <p><label for="range">Show</label>
+    <select id="range">
+      <option value="today" selected>Today</option>
+      <option value="semester">This semester</option>
+      <option value="all">All dates</option>
+    </select>
+    <button id="refresh" type="button">Refresh data</button> <span id="status" class="muted"></span></p>
 
   <section class="card" id="summary" hidden>
     <p class="finding" id="finding"></p>
@@ -184,10 +190,26 @@ details summary{cursor:pointer;font-weight:600;}
     svg.appendChild(svgEl('text', { x: xR + 14, y: y(a.mean) - 10, style: 'fill:var(--accent);font-weight:700' }, 'mean ' + fmtPlain(a.mean)));
   }
 
+  // Old responses stay in the Sheet; the dashboard shows only the chosen dates.
+  // Semesters: Spring is January through July, Fall is August through December.
+  var rangeEl = document.getElementById('range');
+  var lastData = null;
+  function semesterStart(d) {
+    return d.getMonth() >= 7 ? new Date(d.getFullYear(), 7, 1) : new Date(d.getFullYear(), 0, 1);
+  }
+  function inRange(r) {
+    var now = new Date();
+    if (rangeEl.value === 'today') return new Date(r.t).toDateString() === now.toDateString();
+    if (rangeEl.value === 'semester') return r.t >= semesterStart(now).getTime();
+    return true;
+  }
+
   function render(data) {
+    lastData = data;
     var rows = (data.rows || []).map(function (r) {
       return { Group: r.Group, Seat: r.Seat, Task: r.Task, Likeability: r.Likeability, t: new Date(r.Timestamp).getTime() };
-    }).filter(function (r) { return r.Group && (r.Seat === 1 || r.Seat === 2) && r.Likeability >= 1 && r.Likeability <= 5; });
+    }).filter(function (r) { return r.Group && (r.Seat === 1 || r.Seat === 2) && r.Likeability >= 1 && r.Likeability <= 5; })
+      .filter(inRange);
 
     var res = pair(rows);
     var pairs = res.pairs;
@@ -253,6 +275,7 @@ details summary{cursor:pointer;font-weight:600;}
   }
 
   document.getElementById('refresh').addEventListener('click', load);
+  rangeEl.addEventListener('change', function () { if (lastData) render(lastData); });
   load();
 })();
 </script>
