@@ -51,6 +51,7 @@ Your links will be:
 
 ## What the dashboard shows
 
+- **Show menu.** Opens on **Today**, so only today's answers count. **This semester** (Spring is January through July, Fall is August through December) and **All dates** are the other choices. Old rows stay in the Sheet; nothing needs clearing between classes or semesters.
 - **Finding.** A plain-language sentence giving the average change and whether its 95% confidence interval excludes zero.
 - **Headline numbers.** Students with both steps, mean liking after Step 1 and after Step 2, and mean change with its 95% confidence interval.
 - **Slope chart.** Each partner's two ratings joined by a line: green for liked more after cooperating, red for liked less, grey for no change. Group means and their 95% confidence intervals are drawn over the lines.
